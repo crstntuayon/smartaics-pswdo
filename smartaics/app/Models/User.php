@@ -17,11 +17,14 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+   protected $fillable = [
+    'name',
+    'email',
+    'phone',
+    'password',
+    'role_id',
+];
+
 
     /**
      * The attributes that should be hidden for serialization.
@@ -45,4 +48,17 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+ protected static function booted()
+{
+    static::created(function ($user) {
+        // Assuming beneficiary role_id = 3
+        if ($user->role_id === 3) {
+            $user->beneficiary()->create([
+                'address' => '',
+                'birthdate' => now(),
+                'valid_id' => '',
+            ]);
+        }
+    });
+}
 }
