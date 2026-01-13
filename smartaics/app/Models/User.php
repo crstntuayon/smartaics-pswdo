@@ -1,64 +1,55 @@
-<?php
+<?php 
+
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-   protected $fillable = [
-    'name',
-    'email',
-    'phone',
-    'password',
-    'role_id',
-];
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'password',
+        'role_id'
+    ];
 
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    // RELATIONSHIPS
+
+    // User belongs to Role
+    public function role()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->belongsTo(Role::class);
     }
- protected static function booted()
-{
-    static::created(function ($user) {
-        // Assuming beneficiary role_id = 3
-        if ($user->role_id === 3) {
-            $user->beneficiary()->create([
-                'address' => '',
-                'birthdate' => now(),
-                'valid_id' => '',
-            ]);
-        }
-    });
-}
+
+    // User has one Beneficiary profile (if role=beneficiary)
+    public function beneficiary()
+    {
+        return $this->hasOne(Beneficiary::class);
+    }
+
+    // Boot method to auto-create Beneficiary profile
+    protected static function booted()
+    {
+        static::created(function ($user) {
+            if ($user->role->name === 'beneficiary') {
+                $user->beneficiary()->create([
+                    'address' => '',
+                    'birthdate' => now(),
+                    'valid_id' => '',
+                ]);
+            }
+        });
+    }
 }

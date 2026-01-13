@@ -60,4 +60,44 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 });
 
 
+use App\Http\Controllers\Beneficiary\ApplicationController;
+
+Route::middleware(['auth', 'role:beneficiary'])->group(function () {
+    Route::get('/beneficiary/applications', [ApplicationController::class, 'index'])
+        ->name('beneficiary.applications');
+
+    Route::get('/beneficiary/apply', [ApplicationController::class, 'create'])
+        ->name('beneficiary.application.create');
+
+    Route::post('/beneficiary/apply', [ApplicationController::class, 'store'])
+        ->name('beneficiary.application.store');
+});
+
+use App\Http\Controllers\Staff\ApplicationController as StaffApplication;
+
+Route::middleware(['auth', 'role:staff'])->group(function () {
+    Route::get('/staff/applications', [StaffApplication::class, 'index'])
+        ->name('staff.applications');
+
+    Route::get('/staff/applications/{id}', [StaffApplication::class, 'show'])
+        ->name('staff.application.show');
+
+    Route::post('/staff/applications/{id}', [StaffApplication::class, 'update'])
+        ->name('staff.application.update');
+});
+
+
+use App\Http\Controllers\Admin\UserController as AdminUser;
+
+Route::middleware(['auth','role:admin'])->prefix('admin')->group(function(){
+    Route::get('/users', [AdminUser::class, 'index'])->name('admin.users.index');
+    Route::get('/users/create', [AdminUser::class, 'create'])->name('admin.users.create');
+    Route::post('/users', [AdminUser::class, 'store'])->name('admin.users.store');
+    Route::get('/users/{id}/edit', [AdminUser::class, 'edit'])->name('admin.users.edit');
+    Route::put('/users/{id}', [AdminUser::class, 'update'])->name('admin.users.update');
+    Route::delete('/users/{id}', [AdminUser::class, 'destroy'])->name('admin.users.destroy');
+});
+
+
+
 require __DIR__.'/auth.php';
